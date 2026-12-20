@@ -226,6 +226,27 @@ test("Windows never presses non-buttons or retries an uncertain invocation", asy
   }
 });
 
+test("a Windows button that can only be clicked is matched, not invoked", async () => {
+  const reply = { ...snapshot, invoke: false };
+  for (const [method, expected] of [
+    ["press", "unsent"],
+    ["matches", true],
+  ]) {
+    const child = bridge();
+    const result = child.adapter[method](target);
+    child.send(reply);
+    child.close();
+    assert.equal(await result, expected);
+    assert.equal(child.lines.length, 1);
+  }
+  // It still has to be the same button.
+  const child = bridge();
+  const result = child.adapter.press(target);
+  child.send({ ...reply, window: "f".repeat(64) });
+  child.close();
+  assert.equal(await result, false);
+});
+
 test("Windows suppresses malformed, oversized and duplicate snapshots", async () => {
   for (const payload of [
     "no JSON",

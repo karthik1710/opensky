@@ -70,6 +70,7 @@ public sealed class ActiveWindow {
   public string window;
   public List<ControlInfo> controls = new List<ControlInfo>();
   public bool truncated;
+  public bool invoke;
   readonly IntPtr handle;
   readonly Pixel? anchor;
   readonly int owner, self;
@@ -260,9 +261,11 @@ public sealed class ActiveWindow {
       ancestor = walker.GetParent(ancestor, cache);
       if (ancestor != null && Automation.Compare(ancestor, root)) {
         var row = Read(node);
-        object pattern;
-        if (row != null && (row.role != "button" ||
-            node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))) {
+        if (row != null) {
+          // Some buttons can only be clicked. They're still the same control,
+          // so say that nothing can be sent to them.
+          object pattern;
+          invoke = node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern);
           target = node;
           controls.Add(row);
         }
@@ -535,6 +538,8 @@ function createAdapter(
             if (signal?.aborted || !sameTarget(reply, window, expected))
               return cancel();
             if (!press) return (result = true);
+            // Nothing to send, so the caller may use the pointer instead.
+            if (reply.invoke === false) return finish("unsent");
 
             // A user may take over while PowerShell or a provider starts.
             if (check) {
