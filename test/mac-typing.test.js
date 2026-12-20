@@ -66,6 +66,20 @@ test("a failed modifier press releases held keys with their remaining flags", (t
   ]);
 });
 
+test("function keys use the Mac's own key codes", (t) => {
+  const keys = [];
+  t.mock.method(driver, "key", (code, down) => keys.push([code, down]));
+  for (const name of ["f1", "f5", "f12"]) driver.press(name);
+  assert.deepEqual(keys, [
+    [122, true],
+    [122, false],
+    [96, true],
+    [96, false],
+    [111, true],
+    [111, false],
+  ]);
+});
+
 test("an app that reads one character of each key event gets a whole sum", () => {
   // Calculator does this.
   const calculator = (events) => events.map((text) => [...text][0]).join("");

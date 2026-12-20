@@ -260,6 +260,10 @@ test("stop sharing after a quiet period, even if only the permission was tested"
   // A voice session that is still listening can pick up where it left off.
   await driver.press(["ctrl", "enter", "a"]);
   assert.deepEqual(fake.sent.at(-1).keys, [0xffe3, 0xff0d, "a"]);
+  await driver.press(["f1"]);
+  assert.deepEqual(fake.sent.at(-1).keys, [0xffbe]);
+  await driver.press(["shift", "f12"]);
+  assert.deepEqual(fake.sent.at(-1).keys, [0xffe1, 0xffc9]);
   await quiet();
   assert.equal(fake.started.length, 2);
   assert(fake.started[1].child.ended);

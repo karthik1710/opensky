@@ -131,7 +131,16 @@ test("Chinese arrow commands send one key only for an exact request", () => {
 });
 
 test("model shortcuts are checked before any step in the batch runs", () => {
-  for (const text of ["f5", "shift", "alt+", "a+b", "ctrl+--help", "__proto__"])
+  for (const text of [
+    "f0",
+    "f13",
+    "f1+a",
+    "shift",
+    "alt+",
+    "a+b",
+    "ctrl+--help",
+    "__proto__",
+  ])
     assert.throws(
       () =>
         validate([
@@ -142,7 +151,15 @@ test("model shortcuts are checked before any step in the batch runs", () => {
       /Unsupported shortcut/,
       text,
     );
-  for (const text of ["primary+[", "Ctrl + Shift + T", "meta+]", "escape"]) {
+  for (const text of [
+    "primary+[",
+    "Ctrl + Shift + T",
+    "meta+]",
+    "escape",
+    "F5",
+    "alt+f4",
+    "shift+F12",
+  ]) {
     validate([{ action: "press", text }]);
     chord(text);
   }
@@ -192,7 +209,7 @@ test("normalizeShortcut keeps every component, leaving empty ones invalid", () =
     ["a+b", "a+b"],
   ])
     assert.equal(normalizeShortcut(value), normalized, value);
-  for (const text of ["f5", "shift", "ctrl+--help", "__proto__", "plus"])
+  for (const text of ["f13", "shift", "ctrl+--help", "__proto__", "plus"])
     assert.throws(
       () => validate([{ action: "press", text }]),
       /Unsupported shortcut/,
@@ -216,13 +233,15 @@ test("press commands accept key aliases and stay strict about non-chords", () =>
     ["press Option + Arrow Right", "alt+right"],
     ["Hey Opensky, press cmd+tab.", "primary+tab"],
     ["press del", "delete"],
+    ["press F5", "f5"],
+    ["press alt+F4", "alt+f4"],
   ]) {
     const step = local(input);
     assert.deepEqual(step, { action: "press", text }, input);
     validate([step]);
     chord(step.text);
   }
-  for (const input of ["press enter then click", "press shift", "press f5"])
+  for (const input of ["press enter then click", "press shift", "press f13"])
     assert.equal(local(input), undefined, input);
 });
 test("spoken modifiers keep an exact shortcut local without widening the model contract", () => {

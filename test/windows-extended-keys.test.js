@@ -83,6 +83,9 @@ test("Windows marks navigation keys as extended so Shift survives Num Lock", () 
   for (const [name, vk] of [
     ["enter", 13],
     ["a", 65],
+    ["f1", 112],
+    ["f5", 116],
+    ["f12", 123],
   ]) {
     driver.press(name);
     assert.deepEqual(events(), [

@@ -87,8 +87,11 @@ test("X11 uses xdotool, other Wayland compositors never fall through to X11 inpu
       signal,
     ],
   ]);
-  for (const name of ["ctrl+--help", "__proto__", "a+b", "alt+"])
+  for (const name of ["ctrl+--help", "__proto__", "a+b", "alt+", "f13"])
     assert.throws(() => chord(name));
+  // xdotool and wtype name function keys with a capital F.
+  assert.deepEqual(chord("shift+F5"), { mods: ["shift"], key: "F5" });
+  assert.deepEqual(chord("f12"), { mods: [], key: "F12" });
 });
 test("X11 keeps approval modifiers out of clicks and wheel events", async () => {
   const calls = [];
